@@ -7,7 +7,6 @@ from sklearn.metrics import confusion_matrix
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-
 def evaluate(y_true, y_pred):
 
     print("\nModel Performance")
@@ -22,14 +21,18 @@ def evaluate(y_true, y_pred):
     print("\nConfusion Matrix:")
     print(cm)
 
-    sns.heatmap(cm,
-                annot=True,
-                fmt='d',
-                cmap='Blues')
+    sns.heatmap(
+        cm,
+        annot=True,
+        fmt='d'
+    )
 
     plt.title("Confusion Matrix")
     plt.xlabel("Predicted")
     plt.ylabel("Actual")
 
-    plt.savefig("../outputs/confusion_matrix.png")
+    plt.savefig(
+        "../outputs/confusion_matrix.png"
+    )
+
     plt.show()

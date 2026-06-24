@@ -1,4 +1,8 @@
 import streamlit as st
+import pandas as pd
+import joblib
+
+model = joblib.load("heart_model.pkl")
 
 st.set_page_config(
     page_title="Heart Disease Diagnosis System",
@@ -7,7 +11,7 @@ st.set_page_config(
 )
 
 st.title("❤️ Heart Disease Diagnosis System")
-st.subheader("Rule-Based Classifier")
+st.subheader("Decision Tree Classifier")
 
 st.sidebar.header("Patient Information")
 
@@ -52,53 +56,46 @@ thal = st.sidebar.selectbox(
 
 if st.button("Predict Disease"):
 
-    score = 0
+    input_data = pd.DataFrame([{
+        'age': age,
+        'sex': 1 if sex == "Male" else 0,
+        'dataset': 0,
+        'cp': 1 if cp == "asymptomatic" else 0,
+        'trestbps': bp,
+        'chol': chol,
+        'fbs': 0,
+        'restecg': 0,
+        'thalch': thalch,
+        'exang': 1 if exang == "True" else 0,
+        'oldpeak': oldpeak,
+        'slope': 0,
+        'ca': ca,
+        'thal': 1 if thal == "reversable defect" else 0
+    }])
 
-    if age > 55:
-        score += 1
+    prediction = model.predict(input_data)[0]
 
-    if chol > 240:
-        score += 1
+    probability = model.predict_proba(
+        input_data
+    )[0]
 
-    if bp > 140:
-        score += 1
+    confidence = max(probability) * 100
 
-    if thalch < 140:
-        score += 1
+    st.metric(
+        "Prediction Confidence",
+        f"{confidence:.2f}%"
+    )
 
-    if exang == "True":
-        score += 1
-
-    if oldpeak > 2:
-        score += 1
-
-    if cp == "asymptomatic":
-        score += 1
-
-    if sex == "Male":
-        score += 1
-
-    if ca >= 2:
-        score += 1
-
-    if thal == "reversable defect":
-        score += 1
-
-    st.metric("Risk Score", f"{score}/10")
-
-    if score >= 4:
+    if prediction == 1:
         st.error("❤️ HEART DISEASE DETECTED")
     else:
-        st.success("✅ NO HEART DISEASE")
+        st.success("✅ NO HEART DISEASE DETECTED")
 
 st.markdown("---")
 
 col1, col2, col3, col4 = st.columns(4)
 
-col1.metric("Accuracy", "78.80%")
-col2.metric("Precision", "86.46%")
-col3.metric("Recall", "76.15%")
-col4.metric("F1 Score", "80.98%")
-
-st.markdown("---")
-
+col1.metric("Accuracy", "76.09%")
+col2.metric("Precision", "81.55%")
+col3.metric("Recall", "77.06%")
+col4.metric("F1 Score", "79.25%")
